@@ -36,7 +36,6 @@ async function zip(files){
   v.setUint32(0,0x06054b50,true);v.setUint16(8,names.length,true);v.setUint16(10,names.length,true);v.setUint32(12,csize,true);v.setUint32(16,off,true);
   return new Blob([...out,...cen,end],{type:'application/epub+zip'});
 }
-const rel=(from,to)=>{const a=from.split('/').slice(0,-1),b=to.split('/');while(a.length&&a[0]===b[0]){a.shift();b.shift()}return'../'.repeat(a.length)+b.join('/')};
 const xml=s=>new DOMParser().parseFromString(s,'application/xml');
 async function image(file,type){
   const b=await createImageBitmap(file),c=document.createElement('canvas'),k=Math.min(1,2400/b.height);
@@ -64,51 +63,13 @@ async function build(){
       m.setAttribute('name','cover');m.setAttribute('content','rb-cover');
     }
   }
-  let css='';
-  const faces=[['ff','normal','normal'],['fb','bold','normal'],['fi','normal','italic']];
-  if(!$('ff').files[0]&&($('fb').files[0]||$('fi').files[0]))throw Error('Add a regular font too.');
-  for(const[id,w,st]of faces){
-    const f=$(id).files[0];if(!f)continue;
-    const ext=f.name.toLowerCase().endsWith('.otf')?'otf':'ttf';
-    add('rb-'+id,`rb-${id}.${ext}`,'font/'+ext,new Uint8Array(await f.arrayBuffer()));
-    css+=`@font-face{font-family:RB;font-weight:${w};font-style:${st};src:url(rb-${id}.${ext})}`;
-  }
-  if($('ff').files[0]){
-    css+='body,body *{font-family:RB!important}';
-    const opt='META-INF/com.apple.ibooks.display-options.xml';
-    files.set(opt,enc.encode('<?xml version="1.0" encoding="UTF-8"?><display_options><platform name="*"><option name="specified-fonts">true</option></platform></display_options>'));
-  }
-  if($('own').checked){const bg=$('bg').value,fg=$('fg').value;css+=`html,body{background-color:${bg}!important}body *{background-color:transparent!important}body,body *{color:${fg}!important}`}
-  if($('size').value!=='100')css+=`body{font-size:${$('size').value}%!important}`;
-  const rule=(id,sel,prop)=>{const v=$(id).value;if(v)css+=`${sel}{${prop}:${v}!important}`};
-  rule('lh','body,p,li','line-height');
-  rule('ps','p','margin-bottom');if($('ps').value)css+='p{margin-top:0!important}';
-  rule('mg','body','padding-left');rule('mg','body','padding-right');
-  rule('al','p','text-align');rule('in','p','text-indent');
-  add('rb-style','rb-style.css','text/css',enc.encode(css));
-  for(const i of items.filter(i=>i.getAttribute('media-type')==='application/xhtml+xml')){
-    const p=full(i);if(!files.has(p))continue;
-    const link=`<link rel="stylesheet" type="text/css" href="${rel(p,dir+'rb-style.css')}"/>`;
-    files.set(p,enc.encode(dec.decode(files.get(p)).replace('</head>',link+'</head>')));
-  }
   files.set(path,enc.encode(new XMLSerializer().serializeToString(opf)));
   return new File([await zip(files)],file.name.replace(/\.epub$/i,'')+' (custom).epub',{type:'application/epub+zip'});
 }
-let ready=null,fontN=0;
-function preview(){
-  const s=$('pv').style,own=$('own').checked;
-  s.background=own?$('bg').value:'var(--card)';s.color=own?$('fg').value:'inherit';
-  s.fontFamily=$('ff').files[0]?'RB'+fontN:'Georgia';
-  s.fontSize=$('size').value+'%';s.lineHeight=$('lh').value||1.5;
-  s.textAlign=$('al').value||'left';s.textIndent=$('in').value||0;
-  s.paddingLeft=s.paddingRight=$('mg').value||'20px';
-}
-document.oninput=async e=>{
-  ready=null;$('go').textContent='Save new copy';$('go').disabled=!$('book').files[0];
-  const f=e.target.files?.[0];
-  if(e.target.id==='cover')$('cv').src=f?URL.createObjectURL(f):'';
-  if(e.target.id==='ff'&&f){const face=new FontFace('RB'+ ++fontN,await f.arrayBuffer());await face.load();document.fonts.add(face)}
-  preview();
+let ready=null;
+document.oninput=e=>{
+  ready=null;$('go').textContent='Save new copy';$('go').disabled=!($('book').files[0]&&$('cover').files[0]);
+  if(e.target.id==='cover'){const f=e.target.files[0];$('cv').src=f?URL.createObjectURL(f):''}
 };
 $('go').onclick=async()=>{
   try{
@@ -117,4 +78,3 @@ $('go').onclick=async()=>{
     else{const a=document.createElement('a');a.href=URL.createObjectURL(ready);a.download=ready.name;a.click()}
   }catch(e){if(e.name!=='AbortError'){$('msg').textContent=e.message;$('go').disabled=false}}
 };
-preview();
