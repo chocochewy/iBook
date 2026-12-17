@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rebind</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light dark;--bg:#e9eef0;--fg:#17242b;--ac:#1f5f74;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10181c;--fg:#e4ecef;--ac:#7cc3d9;--card:#1b262c}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 -apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:auto}
+h1{font:600 30px Georgia,serif;margin:0 0 12px}
+label{display:block;margin:14px 0}input,select{display:block;width:100%;margin-top:6px;font:inherit;box-sizing:border-box;accent-color:var(--ac)}
+#pv{border-radius:4px 14px 14px 4px;border-left:6px solid var(--ac);padding:20px;min-height:110px}
+#cv{max-width:120px;display:block;margin-top:8px}
+button{width:100%;font:600 18px -apple-system,sans-serif;padding:14px;border:0;border-radius:10px;background:var(--ac);color:var(--bg)}
+button:disabled{opacity:.4}
+</style></head><body>
+<h1>Rebind</h1>
+<label>Book (.epub)<input type="file" id="book" accept=".epub,application/epub+zip"></label>
+<label>New cover (optional)<input type="file" id="cover" accept="image/*"><img id="cv" alt=""></label>
+<label><input type="checkbox" id="own" style="display:inline;width:auto"> Use my own colors</label>
+<label>Page color<input type="color" id="bg" value="#f4ecd8"></label>
+<label>Text color<input type="color" id="fg" value="#2b2118"></label>
+<label>Regular font (.ttf or .otf, leave empty to keep original)<input type="file" id="ff" accept=".ttf,.otf"></label>
+<label>Bold font (optional)<input type="file" id="fb" accept=".ttf,.otf"></label>
+<label>Italic font (optional)<input type="file" id="fi" accept=".ttf,.otf"></label>
+<label>Text size<input type="range" id="size" min="80" max="140" value="100"></label>
+<label>Line spacing<select id="lh"><option value="">Keep original</option><option value="1.3">Tight</option><option value="1.5">Comfortable</option><option value="1.8">Airy</option></select></label>
+<label>Paragraph spacing<select id="ps"><option value="">Keep original</option><option value="0">None</option><option value="0.6em">Some</option><option value="1.2em">Wide</option></select></label>
+<label>Side margins<select id="mg"><option value="">Keep original</option><option value="2%">Narrow</option><option value="6%">Medium</option><option value="10%">Wide</option></select></label>
+<label>Alignment<select id="al"><option value="">Keep original</option><option value="left">Left</option><option value="justify">Justified</option></select></label>
+<label>First-line indent<select id="in"><option value="">Keep original</option><option value="0">None</option><option value="1.2em">Small</option><option value="2em">Large</option></select></label>
+<div id="pv">The lamp was still burning when she opened the book again.</div>
+<p id="msg" role="status">Choose a book to start. Your original file is never changed.</p>
+<button id="go" disabled>Save new copy</button>
+<script src="app.js"></script></body></html>
